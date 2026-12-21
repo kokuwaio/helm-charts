@@ -122,3 +122,27 @@ Escape a value for a single quoted JavaScript string
 {{- define "visual-regression-tracker.jsString" -}}
 {{- . | toString | replace "\\" "\\\\" | replace "'" "\\'" -}}
 {{- end -}}
+
+{{/*
+JWT secret: vrtConfig.jwt.pass, else the one already in the release's secret, else a new random one.
+VRT refuses the publicly known sample secrets, so they are never kept.
+*/}}
+{{- define "visual-regression-tracker.jwtSecret" -}}
+{{- $public := list "jwtPrivateKey" "vrt-local-development-only-jwt-secret" -}}
+{{- if .Values.vrtConfig.jwt.pass -}}
+{{- if has .Values.vrtConfig.jwt.pass $public -}}
+{{- fail "vrtConfig.jwt.pass is a publicly known sample value, which VRT refuses: set a random one, e.g. `openssl rand -hex 32`, or leave it empty to generate one" -}}
+{{- end -}}
+{{- .Values.vrtConfig.jwt.pass -}}
+{{- else -}}
+{{- $value := "" -}}
+{{- $existing := lookup "v1" "Secret" .Release.Namespace (include "visual-regression-tracker.jwtSecretName" .) -}}
+{{- if and $existing $existing.data -}}
+{{- $value = index $existing.data .Values.secrets.jwt.secretKey | default "" | b64dec -}}
+{{- end -}}
+{{- if or (not $value) (has $value $public) -}}
+{{- $value = randAlphaNum 64 -}}
+{{- end -}}
+{{- $value -}}
+{{- end -}}
+{{- end -}}
