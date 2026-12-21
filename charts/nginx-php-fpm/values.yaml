@@ -37,7 +37,7 @@ nginx:
 
   image:
     pullPolicy: IfNotPresent
-    repository: nginxinc/nginx-unprivileged
+    repository: nginx/nginx-unprivileged
     # first part of .Chart.AppVersion is used if not set
     tag: ""
 
