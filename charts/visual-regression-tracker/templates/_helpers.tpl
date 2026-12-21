@@ -126,8 +126,16 @@ Escape a value for a single quoted JavaScript string
 {{/*
 JWT secret: vrtConfig.jwt.pass, else the one already in the release's secret, else a new random one.
 VRT refuses the publicly known sample secrets, so they are never kept.
+A generated secret is cached in .Values, so the Secret and the StatefulSet's checksum get the same value.
 */}}
 {{- define "visual-regression-tracker.jwtSecret" -}}
+{{- if not (hasKey .Values.vrtConfig.jwt "generatedPass") -}}
+{{- $_ := set .Values.vrtConfig.jwt "generatedPass" (include "visual-regression-tracker.jwtSecretValue" .) -}}
+{{- end -}}
+{{- .Values.vrtConfig.jwt.generatedPass -}}
+{{- end -}}
+
+{{- define "visual-regression-tracker.jwtSecretValue" -}}
 {{- $public := list "jwtPrivateKey" "vrt-local-development-only-jwt-secret" -}}
 {{- if .Values.vrtConfig.jwt.pass -}}
 {{- if has .Values.vrtConfig.jwt.pass $public -}}

@@ -42,7 +42,8 @@ _See [`helm upgrade`](https://helm.sh/docs/helm/helm_upgrade/) for command docum
 
 ### From 6.x to 7.0.0
 
-This updates Visual Regression Tracker to 6.1.0 (API 6.0.0, UI 6.1.0, migration 6.0.0). Read the [6.0.0 release notes](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/6.0.0) first: API errors are now 4xx instead of `200`/`500`, uploads are stricter and some endpoints were removed, so check your SDKs and agents. API 4.16.0 to 5.7.0 leaked approvers' API keys and password hashes to signed-in users; the release notes say what to do about it.
+This updates Visual Regression Tracker to 6.1.0 (API 6.0.0, UI 6.1.0, migration 6.0.0). Read the [6.0.0 release notes](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/6.0.0) first: API errors are now 4xx instead of `200`/`500`, uploads are stricter and some endpoints were removed, so check your SDKs and agents.
+API 4.16.0 to 5.7.0 leaked approvers' API keys and password hashes to signed-in users; the release notes say what to do about it.
 
 The database stays on PostgreSQL 18, so no dump and restore is needed. If you still run chart 5.x, follow the steps for 6.0.0 below first.
 
