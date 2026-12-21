@@ -11,6 +11,8 @@ data:
     server {
         listen       {{ .Values.nginx.service.port }};
         server_name  _;
+        # don't reveal the nginx version in the Server header and error pages
+        server_tokens off;
         {{- with .Values.nginx.realIp }}
         {{- if .enabled }}
         {{- if not .trustedIPs }}
@@ -40,6 +42,8 @@ data:
               fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
               fastcgi_split_path_info ^(.+\.php)(/.*)$;
               fastcgi_pass   {{ include "nginx-php-fpm.fullname" . }}-php:{{ .Values.php.service.port }};
+              # don't reveal the PHP version, even if expose_php is on
+              fastcgi_hide_header X-Powered-By;
           	}
         }
 
