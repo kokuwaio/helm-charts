@@ -137,8 +137,9 @@ A generated secret is cached in .Values, so the Secret and the StatefulSet's che
 
 {{- define "visual-regression-tracker.jwtSecretValue" -}}
 {{- $public := list "jwtPrivateKey" "vrt-local-development-only-jwt-secret" -}}
-{{- if .Values.vrtConfig.jwt.pass -}}
-{{- if has .Values.vrtConfig.jwt.pass $public -}}
+{{- /* VRT trims JWT_SECRET before it checks it, so compare trimmed values */ -}}
+{{- if trim (toString .Values.vrtConfig.jwt.pass) -}}
+{{- if has (trim (toString .Values.vrtConfig.jwt.pass)) $public -}}
 {{- fail "vrtConfig.jwt.pass is a publicly known sample value, which VRT refuses: set a random one, e.g. `openssl rand -hex 32`, or leave it empty to generate one" -}}
 {{- end -}}
 {{- .Values.vrtConfig.jwt.pass -}}
@@ -148,7 +149,7 @@ A generated secret is cached in .Values, so the Secret and the StatefulSet's che
 {{- if and $existing $existing.data -}}
 {{- $value = index $existing.data .Values.secrets.jwt.secretKey | default "" | b64dec -}}
 {{- end -}}
-{{- if or (not $value) (has $value $public) -}}
+{{- if or (not (trim $value)) (has (trim $value) $public) -}}
 {{- $value = randAlphaNum 64 -}}
 {{- end -}}
 {{- $value -}}
