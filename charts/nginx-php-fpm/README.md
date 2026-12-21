@@ -37,3 +37,9 @@ helm upgrade nginx-php-fpm oci://ghcr.io/kokuwaio/charts/nginx-php-fpm
 ```
 
 _See [`helm upgrade`](https://helm.sh/docs/helm/helm_upgrade/) for command documentation._
+
+### To 0.5.0
+
+nginx and PHP no longer reveal their versions: the `Server` header and error pages say only `nginx`, and responses carry no `X-Powered-By` header.
+
+`createPhpInfo` defaults to `false`, as `phpinfo.php` shows the PHP version, its modules and settings. Set `createPhpInfo: true` to keep the page.
