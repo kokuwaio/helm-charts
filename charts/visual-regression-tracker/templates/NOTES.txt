@@ -43,3 +43,10 @@ Get the UI application URL by running these commands:
   echo "Visit http://127.0.0.1:8080 to use your application"
   kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
 {{- end }}
+{{- if not (or .Values.secrets.defaults.useExisting (and .Values.vrtConfig.defaults.pass .Values.vrtConfig.defaults.apiKey)) }}
+
+On the first install, VRT creates the admin user {{ .Values.vrtConfig.defaults.email }} with a generated password and API key.
+Read them once from the migration container log:
+
+  kubectl logs --namespace {{ .Release.Namespace }} {{ include "visual-regression-tracker.fullname" . }}-0 -c {{ .Chart.Name }}-migration
+{{- end }}

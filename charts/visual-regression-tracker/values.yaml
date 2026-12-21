@@ -6,11 +6,13 @@ imagePullSecrets: []
 vrtConfig:
   appFrontendUrl: "http://localhost:8080"
   bodyParserJsonLimit: "5mb"
+  # admin user the migration creates while no active admin exists
   defaults:
-    apiKey: "DEFAULT_USER_API_KEY_TO_BE_CHANGED"
+    # leave empty to generate one, printed once in the migration container log
+    apiKey: ""
     email: "admin@example.com"
-    pass: "Change_Me"
-    project: "Default"
+    # leave empty to generate one, printed once in the migration container log
+    pass: ""
   elasticsearch:
     host: ""
     pass: ""
@@ -18,7 +20,9 @@ vrtConfig:
     schema: http
     user: ""
   jwt:
-    pass: "jwtPrivateKey"
+    # key that signs login tokens, e.g. `openssl rand -hex 32`
+    # leave empty to generate one, which upgrades keep
+    pass: ""
     lifeTime: "1d"
   postgresql:
     # enable/disable postgresql chart dependency
@@ -43,7 +47,7 @@ vrtComponents:
     image:
       repository: visualregressiontracker/api
       pullPolicy: IfNotPresent
-      tag: "5.7.0"
+      tag: "6.0.0"
 
     # Additional environment variables for the API container
     extraEnv: []
@@ -93,7 +97,7 @@ vrtComponents:
     image:
       repository: visualregressiontracker/migration
       pullPolicy: IfNotPresent
-      tag: "5.5.0"
+      tag: "6.0.0"
 
     imagePullSecrets: []
 
@@ -120,7 +124,7 @@ vrtComponents:
     image:
       repository: visualregressiontracker/ui
       pullPolicy: IfNotPresent
-      tag: "5.6.0"
+      tag: "6.1.0"
 
     ingress:
       enabled: false
@@ -182,7 +186,8 @@ persistence:
 secrets:
   defaults:
     useExisting: false
-    secretKey: seed.ts
+    apiKeyKey: default-user-api-key
+    passwordKey: default-user-password
     secretName: vrt
   envConfig:
     useExisting: false

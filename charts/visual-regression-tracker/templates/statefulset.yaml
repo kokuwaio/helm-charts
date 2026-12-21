@@ -49,18 +49,30 @@ spec:
               value: "{{ .Values.vrtConfig.postgresql.user }}"
             - name: DATABASE_URL
               value: "postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)"
+            - name: DEFAULT_USER_EMAIL
+              value: {{ .Values.vrtConfig.defaults.email | quote }}
+            {{- if or .Values.secrets.defaults.useExisting .Values.vrtConfig.defaults.apiKey }}
+            - name: DEFAULT_USER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ template "visual-regression-tracker.vrtSecretName" . }}
+                  key: {{ .Values.secrets.defaults.apiKeyKey }}
+                  optional: true
+            {{- end }}
+            {{- if or .Values.secrets.defaults.useExisting .Values.vrtConfig.defaults.pass }}
+            - name: DEFAULT_USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ template "visual-regression-tracker.vrtSecretName" . }}
+                  key: {{ .Values.secrets.defaults.passwordKey }}
+                  optional: true
+            {{- end }}
           image: "{{ .Values.vrtComponents.migration.image.repository }}:{{ .Values.vrtComponents.migration.image.tag }}"
           imagePullPolicy: {{ .Values.vrtComponents.migration.image.pullPolicy }}
           resources:
             {{- toYaml .Values.vrtComponents.migration.resources | nindent 12 }}
           securityContext:
             {{- toYaml .Values.vrtComponents.migration.securityContext | nindent 12 }}
-          {{- if or .Values.secrets.defaults.useExisting .Values.vrtConfig.defaults.apiKey .Values.vrtConfig.defaults.pass }}
-          volumeMounts:
-            - name: vrt
-              mountPath: /app/seed.ts
-              subPath: seed.ts
-          {{- end }}
       containers:
         - name: {{ .Chart.Name }}-api
           env:
@@ -193,14 +205,6 @@ spec:
                 path: env-config.js
         - name: tmp
           {{- toYaml .Values.vrtComponents.ui.tmpDirVolume | nindent 10 }}
-        {{- if or .Values.secrets.defaults.useExisting .Values.vrtConfig.defaults.apiKey .Values.vrtConfig.defaults.pass }}
-        - name: vrt
-          secret:
-            secretName: {{ template "visual-regression-tracker.vrtSecretName" . }}
-            items:
-              - key: {{ .Values.secrets.defaults.secretKey }}
-                path: seed.ts
-        {{- end }}
     {{- if and .Values.persistence.enabled .Values.persistence.existingClaim }}
         - name: {{ template "visual-regression-tracker.fullname" . }}
           persistentVolumeClaim:

@@ -40,6 +40,20 @@ helm upgrade vrt oci://ghcr.io/kokuwaio/charts/visual-regression-tracker
 
 _See [`helm upgrade`](https://helm.sh/docs/helm/helm_upgrade/) for command documentation._
 
+### From 6.x to 7.0.0
+
+This updates Visual Regression Tracker to 6.1.0 (API 6.0.0, UI 6.1.0, migration 6.0.0). Read the [6.0.0 release notes](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/6.0.0) first: API errors are now 4xx instead of `200`/`500`, uploads are stricter and some endpoints were removed, so check your SDKs and agents.
+API 4.16.0 to 5.7.0 leaked approvers' API keys and password hashes to signed-in users; the release notes say what to do about it.
+
+The database stays on PostgreSQL 18, so no dump and restore is needed. If you still run chart 5.x, follow the steps for 6.0.0 below first.
+
+- `vrtConfig.jwt.pass` defaults to empty: the chart generates a random JWT secret and keeps it on upgrades. VRT refuses the old default `jwtPrivateKey`, so the chart replaces it, and everyone signs in again once. API keys keep working. If you deploy with `helm template` (e.g. via Argo CD), set `vrtConfig.jwt.pass` or use `secrets.jwt.useExisting`, as a generated secret changes on every render.
+- The chart no longer ships its own `seed.ts`. The migration image creates the admin user `vrtConfig.defaults.email` from `DEFAULT_USER_*` variables, and only while no active admin exists. An existing admin is not changed.
+- `vrtConfig.defaults.pass` and `vrtConfig.defaults.apiKey` default to empty: VRT then generates them and prints them once in the migration container log.
+- `vrtConfig.defaults.project` has been removed: the default project is always called `Default project`.
+- `secrets.defaults.secretKey` has been replaced by `secrets.defaults.passwordKey` (default `default-user-password`) and `secrets.defaults.apiKeyKey` (default `default-user-api-key`). Update your existing secret if you use `secrets.defaults.useExisting`.
+- With more than one replica, set `REDIS_URL` via `vrtComponents.api.extraEnv`, so live updates reach every client.
+
 ### From 5.x to 6.0.0
 
 This updates Visual Regression Tracker to 5.9.0 (API 5.7.0, UI 5.6.0, migration 5.5.0). See the [release notes](https://github.com/Visual-Regression-Tracker/Visual-Regression-Tracker/releases/tag/5.9.0).
