@@ -216,6 +216,10 @@ spec:
   volumeClaimTemplates:
     - metadata:
         name: {{ template "visual-regression-tracker.fullname" . }}
+        {{- with .Values.persistence.annotations }}
+        annotations:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
       spec:
         accessModes:
         {{- range .Values.persistence.accessModes }}
