@@ -112,6 +112,10 @@ The following tables lists the configurable parameters of the mysqldump chart an
 | securityContext.runAsUser                     | user ID to use                                                                  | 999                          |
 <!-- textlint-enable -->
 
+### Retention of uploaded backups
+
+The uploads to google storage and via SSH mirror the backup volume, so backups deleted by `housekeeping` are deleted at the destination too. Without a volume (`persistence.enabled: false` and no `persistentVolumeClaim`) nothing is deleted at the destination, and old backups have to be removed there, for example with a lifecycle rule of the bucket.
+
 ### Auto generating the gcp service account
 
 By enabling the flag `upload.googlestoragebucket.usingGCPController` and having a GCP Service Account Controller deployed in your cluster, it is possible to autogenerate and inject the service account used for the storage bucket access. For more information see <https://github.com/kiwigrid/helm-charts/tree/master/charts/gcp-serviceaccount-controller>
