@@ -1,3 +1,5 @@
+{{- /* without a volume the backup dir holds only the new dump, so an upload must not delete the older ones at the destination */}}
+{{- $persistent := or .Values.persistence.enabled .Values.persistentVolumeClaim }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -35,7 +37,7 @@ data:
     {{- if .Values.upload.googlestoragebucket.enabled }}
     echo "upload files to google storage bucket {{ .Values.upload.googlestoragebucket.bucketname }}"
     gcloud auth activate-service-account --key-file {{ .Values.sshMountpath }}/gcloud/{{ .Values.upload.googlestoragebucket.secretFileName }}
-    gsutil -m rsync -r -x '.*\.state' -d ${BACKUP_DIR}/ {{ .Values.upload.googlestoragebucket.bucketname }}
+    gsutil -m rsync -r -x '.*\.state' {{ if $persistent }}-d {{ end }}${BACKUP_DIR}/ {{ .Values.upload.googlestoragebucket.bucketname }}
     {{- end }}
 
     {{- if .Values.upload.openstack.enabled }}
@@ -55,10 +57,10 @@ data:
 
     {{- if .Values.upload.ssh.enabled }}
     echo "upload files via ssh to {{ .Values.upload.ssh.user }}@{{ .Values.upload.ssh.host }}:{{ .Values.upload.ssh.dir }}"
-    rsync {{ .Values.rsync.options }} --delete --exclude=*.state -e 'ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null' ${BACKUP_DIR}/ {{ .Values.upload.ssh.user }}@{{ .Values.upload.ssh.host }}:{{ .Values.upload.ssh.dir }}
+    rsync {{ .Values.rsync.options }} {{ if $persistent }}--delete {{ end }}--exclude=*.state -e 'ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null' ${BACKUP_DIR}/ {{ .Values.upload.ssh.user }}@{{ .Values.upload.ssh.host }}:{{ .Values.upload.ssh.dir }}
     {{- end }}
 
-    {{- if and (or (.Values.persistence.enabled) (.Values.persistentVolumeClaim)) (.Values.housekeeping.enabled) }}
+    {{- if and $persistent .Values.housekeeping.enabled }}
     echo "Deleting old backups"
     find ${BACKUP_DIR} -type d -name 'lost+found' -prune -o -maxdepth 2 -mtime +${KEEP_DAYS} -type f \( -name '[0-9]*_*.sql.gz' -o -name '[0-9]*.state' \) -exec rm {} \;
     {{- end }}
